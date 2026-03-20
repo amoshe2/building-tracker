@@ -1,0 +1,9 @@
+- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+- [x] Clarify Project Requirements (full-stack app for English→Hebrew translation from file/photo + practice games).
+- [x] Scaffold the Project (manual scaffold completed because Node.js tools are unavailable in this environment).
+- [x] Customize the Project (implemented upload/OCR/translation/adaptive-practice flow).
+- [x] Install Required Extensions (no required extensions returned by setup info).
+- [ ] Compile the Project (blocked: `node`/`npm` are not installed in this environment).
+- [x] Create and Run Task (created `dev` task; run attempt failed because `npm` is missing).
+- [ ] Launch the Project (pending debug confirmation and Node.js/npm installation).
+- [x] Ensure Documentation is Complete (README created and this file cleaned of HTML comments).

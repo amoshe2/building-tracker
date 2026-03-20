@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c4a78" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Building Tracker" />
+    <title>Israel Visit Management Portal</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/app-icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="./icons/app-icon-512.png" sizes="512x512" type="image/png" />
+    <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/app-icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg-1: #edf3f9;
+        --bg-2: #f8fbff;
+        --bg-3: #f2f5f9;
+        --ink: #132c44;
+        --ink-soft: #52697f;
+        --surface: #ffffff;
+        --surface-soft: #f7fbff;
+        --line: #d8e4ee;
+        --line-strong: #bfd0df;
+        --primary: #0c4a78;
+        --primary-strong: #083a60;
+        --green: #1d7f4f;
+        --orange: #b86a00;
+        --red: #a63b3b;
+        --pending: #6f8091;
+        --shadow: 0 18px 36px rgba(18, 41, 63, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Source Sans 3", "Segoe UI", Tahoma, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 5%, rgba(16, 85, 136, 0.08), transparent 38%),
+          radial-gradient(circle at 88% 20%, rgba(0, 119, 165, 0.07), transparent 42%),
+          linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
+        padding-top: calc(30px + env(safe-area-inset-top));
+        padding-right: calc(14px + env(safe-area-inset-right));
+        padding-bottom: calc(44px + env(safe-area-inset-bottom));
+        padding-left: calc(14px + env(safe-area-inset-left));
+      }
+
+      .app {
+        max-width: 1080px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        animation: page-enter 420ms ease-out;
+      }
+
+      .hero {
+        padding: 26px 28px 18px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, var(--surface-soft) 100%);
+      }
+
+      .hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        box-shadow: 0 8px 18px rgba(19, 44, 68, 0.12);
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+      }
+
+      .brand-logo svg {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+
+      .brand-content {
+        min-width: 0;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.55rem, 3vw, 2.2rem);
+        line-height: 1.16;
+        letter-spacing: 0.01em;
+      }
+
+      .hero p {
+        margin: 8px 0 0;
+        color: var(--ink-soft);
+        font-size: 1.02rem;
+        font-weight: 600;
+      }
+
+      .rule-strip {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .rule {
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+
+      .rule.green {
+        background: #eef8f2;
+        color: #175e3d;
+        border-color: #bfdecf;
+      }
+
+      .rule.orange {
+        background: #fff4e8;
+        color: #8a5000;
+        border-color: #f2cfa8;
+      }
+
+      .rule.red {
+        background: #fdf0f0;
+        color: #8b2a2a;
+        border-color: #efc0c0;
+      }
+
+      .tab-switcher {
+        margin-top: 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .app-actions {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .install-btn {
+        padding: 8px 12px;
+      }
+
+      .install-hint {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .tab-btn {
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 9px 14px;
+        background: #fff;
+        color: #2f4d66;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+      }
+
+      .tab-btn:hover {
+        background: #f3f8fd;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+        gap: 12px;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .summary-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--line-strong);
+        background: #fff;
+        padding: 10px 12px;
+      }
+
+      .summary-card p {
+        margin: 0;
+      }
+
+      .summary-card .label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #5c748a;
+      }
+
+      .summary-card .value {
+        margin-top: 4px;
+        font-size: 1.36rem;
+        font-weight: 800;
+      }
+
+      .summary-card.green {
+        border-top-color: var(--green);
+      }
+
+      .summary-card.orange {
+        border-top-color: var(--orange);
+      }
+
+      .summary-card.red {
+        border-top-color: var(--red);
+      }
+
+      .summary-card.pending {
+        border-top-color: var(--pending);
+      }
+
+      .summary-card.green .value {
+        color: var(--green);
+      }
+
+      .summary-card.orange .value {
+        color: var(--orange);
+      }
+
+      .summary-card.red .value {
+        color: var(--red);
+      }
+
+      .summary-card.pending .value {
+        color: var(--pending);
+      }
+
+      .list-wrap,
+      .sheet-wrap,
+      .reminder-wrap {
+        padding: 20px 28px 28px;
+      }
+
+      .list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .last-refresh {
+        margin: 0;
+        color: var(--ink-soft);
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+
+      .places {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .place-card {
+        border: 1px solid var(--line);
+        border-left: 5px solid #d1deea;
+        border-radius: 12px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        background: #fff;
+        animation: item-enter 360ms ease-out both;
+        animation-delay: var(--delay);
+      }
+
+      .place-card.tone-green {
+        border-left-color: var(--green);
+        background: #f4faf6;
+      }
+
+      .place-card.tone-orange {
+        border-left-color: var(--orange);
+        background: #fff8f1;
+      }
+
+      .place-card.tone-red {
+        border-left-color: var(--red);
+        background: #fdf4f4;
+      }
+
+      .place-main {
+        min-width: 0;
+      }
+
+      .visit-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+
+      .visit-checkbox {
+        accent-color: var(--primary);
+        width: 18px;
+        height: 18px;
+      }
+
+      .check-pill {
+        min-width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid #b8cbdd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #4c6378;
+        background: #f4f9fe;
+      }
+
+      .check-pill.done {
+        color: #0e6039;
+        border-color: #8fc9aa;
+        background: #eaf6ef;
+      }
+
+      .status-line {
+        margin: 8px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #425d75;
+      }
+
+      .place-card.tone-green .status-line {
+        color: #1b6040;
+      }
+
+      .place-card.tone-orange .status-line {
+        color: #7f4a00;
+      }
+
+      .place-card.tone-red .status-line {
+        color: #7f3030;
+      }
+
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        box-shadow: 0 0 0 3px rgba(19, 44, 68, 0.07);
+      }
+
+      .status-dot.green {
+        background: var(--green);
+      }
+
+      .status-dot.orange {
+        background: var(--orange);
+      }
+
+      .status-dot.red {
+        background: var(--red);
+      }
+
+      .status-dot.pending {
+        background: var(--pending);
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .date-input,
+      .today-btn,
+      .primary-btn,
+      .ghost-btn,
+      .danger-btn,
+      .text-input,
+      .link-btn {
+        border-radius: 8px;
+        border: 1px solid var(--line-strong);
+        padding: 8px 11px;
+        font: inherit;
+      }
+
+      .date-input,
+      .text-input {
+        min-width: 150px;
+        background: #fff;
+      }
+
+      .today-btn,
+      .primary-btn {
+        cursor: pointer;
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        font-weight: 700;
+      }
+
+      .today-btn:hover,
+      .primary-btn:hover {
+        background: var(--primary-strong);
+        border-color: var(--primary-strong);
+      }
+
+      .ghost-btn {
+        background: #fff;
+        color: #35526a;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .ghost-btn:hover {
+        background: #f3f8fd;
+      }
+
+      .danger-btn {
+        border-color: #ddb7b7;
+        background: #fff;
+        color: #9a2f2f;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .danger-btn:hover {
+        background: #fdf2f2;
+      }
+
+      .today-btn:focus-visible,
+      .primary-btn:focus-visible,
+      .ghost-btn:focus-visible,
+      .danger-btn:focus-visible,
+      .tab-btn:focus-visible,
+      .date-input:focus-visible,
+      .text-input:focus-visible,
+      .link-btn:focus-visible,
+      .visit-checkbox:focus-visible {
+        outline: 2px solid rgba(12, 74, 120, 0.35);
+        outline-offset: 2px;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 1.36rem;
+      }
+
+      .panel-note {
+        margin: 6px 0 14px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+
+      .add-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .sheet-list,
+      .due-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .sheet-row {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 10px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .order-pill {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: #f1f7fd;
+        border: 1px solid var(--line-strong);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #365d7a;
+      }
+
+      .sheet-name {
+        min-width: 0;
+      }
+
+      .reminder-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+        gap: 12px;
+      }
+
+      .reminder-box {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        padding: 13px;
+      }
+
+      .reminder-box h3 {
+        margin: 0 0 10px;
+      }
+
+      .switch-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+      }
+
+      .field {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+
+      .field span {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #345169;
+      }
+
+      .action-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .status-note {
+        margin: 10px 0 0;
+        font-weight: 600;
+        color: #3f566d;
+      }
+
+      .status-note.ok {
+        color: #176841;
+      }
+
+      .status-note.warn {
+        color: #875000;
+      }
+
+      .link-btn {
+        text-decoration: none;
+        background: #fff;
+        color: #35526a;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .link-btn:hover {
+        background: #f3f8fd;
+      }
+
+      .link-btn.disabled {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+
+      .due-title {
+        margin: 18px 0 10px;
+      }
+
+      .due-item {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .tone-badge {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .tone-badge.orange {
+        background: #fdf2e2;
+        color: #8a5000;
+      }
+
+      .tone-badge.red {
+        background: #fbe8e8;
+        color: #8b2a2a;
+      }
+
+      .empty-line {
+        margin: 0;
+        border: 1px dashed var(--line-strong);
+        border-radius: 10px;
+        padding: 12px;
+        background: #f7fbff;
+        color: #50697f;
+        font-weight: 600;
+      }
+
+      .footer {
+        margin-top: 12px;
+        color: #586f85;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      @media (max-width: 860px) {
+        .summary {
+          grid-template-columns: repeat(2, minmax(120px, 1fr));
+        }
+
+        .place-card {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          justify-content: flex-start;
+        }
+
+        .sheet-row {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+
+        .reminder-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 520px) {
+        body {
+          padding-top: calc(12px + env(safe-area-inset-top));
+          padding-right: calc(8px + env(safe-area-inset-right));
+          padding-bottom: calc(20px + env(safe-area-inset-bottom));
+          padding-left: calc(8px + env(safe-area-inset-left));
+        }
+
+        .hero-brand {
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .brand-logo {
+          width: 48px;
+          height: 48px;
+          border-radius: 10px;
+        }
+
+        .brand-logo svg {
+          width: 29px;
+          height: 29px;
+        }
+
+        .app-actions {
+          align-items: flex-start;
+        }
+
+        .hero,
+        .summary,
+        .list-wrap,
+        .sheet-wrap,
+        .reminder-wrap {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        .visit-toggle {
+          font-size: 0.96rem;
+        }
+      }
+
+      @keyframes page-enter {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes item-enter {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div class="hero-brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="12" width="18" height="40" rx="2" fill="#0C4A78" />
+              <rect x="26" y="22" width="14" height="30" rx="2" fill="#12639D" />
+              <rect x="40" y="16" width="16" height="36" rx="2" fill="#1F7AA9" />
+              <rect x="11" y="18" width="4" height="4" fill="#DDEBF6" />
+              <rect x="19" y="18" width="4" height="4" fill="#DDEBF6" />
+              <rect x="11" y="28" width="4" height="4" fill="#DDEBF6" />
+              <rect x="19" y="28" width="4" height="4" fill="#DDEBF6" />
+              <rect x="11" y="38" width="4" height="4" fill="#DDEBF6" />
+              <rect x="19" y="38" width="4" height="4" fill="#DDEBF6" />
+              <rect x="29" y="28" width="3" height="3" fill="#E5F2FA" />
+              <rect x="34" y="28" width="3" height="3" fill="#E5F2FA" />
+              <rect x="29" y="35" width="3" height="3" fill="#E5F2FA" />
+              <rect x="34" y="35" width="3" height="3" fill="#E5F2FA" />
+              <rect x="44" y="23" width="4" height="4" fill="#E5F2FA" />
+              <rect x="50" y="23" width="4" height="4" fill="#E5F2FA" />
+              <rect x="44" y="31" width="4" height="4" fill="#E5F2FA" />
+              <rect x="50" y="31" width="4" height="4" fill="#E5F2FA" />
+            </svg>
+          </div>
+          <div class="brand-content">
+            <h1>בית אקשטיין Building tracker</h1>
+            <p>Maintain a structured record of visited locations, updates, and revisit reminders.</p>
+          </div>
+        </div>
+        <div class="rule-strip">
+          <span class="rule green">Green: visited within the last 13 days</span>
+          <span class="rule orange">Orange: visited 14-29 days ago</span>
+          <span class="rule red">Red: visited 30+ days ago</span>
+        </div>
+        <div class="tab-switcher" role="tablist" aria-label="Portal sections">
+          <button
+            id="tabTrackerBtn"
+            class="tab-btn active"
+            type="button"
+            data-tab="trackerPanel"
+            aria-selected="true"
+            aria-controls="trackerPanel"
+          >
+            Visit Tracker
+          </button>
+          <button
+            id="tabSheetBtn"
+            class="tab-btn"
+            type="button"
+            data-tab="sheetPanel"
+            aria-selected="false"
+            aria-controls="sheetPanel"
+          >
+            Place Registry
+          </button>
+          <button
+            id="tabReminderBtn"
+            class="tab-btn"
+            type="button"
+            data-tab="reminderPanel"
+            aria-selected="false"
+            aria-controls="reminderPanel"
+          >
+            Notification Center
+          </button>
+        </div>
+        <div class="app-actions">
+          <button id="installAppBtn" class="primary-btn install-btn hidden" type="button">Install Mobile App</button>
+          <p id="iosInstallHint" class="install-hint hidden">
+            On iPhone, open this page in Safari and tap Share > Add to Home Screen.
+          </p>
+        </div>
+      </header>
+
+      <section id="trackerPanel" class="tab-panel active" role="tabpanel" aria-labelledby="tabTrackerBtn">
+        <section class="summary">
+          <article class="summary-card green">
+            <p class="label">Green</p>
+            <p class="value" id="greenCount">0</p>
+          </article>
+          <article class="summary-card orange">
+            <p class="label">Orange</p>
+            <p class="value" id="orangeCount">0</p>
+          </article>
+          <article class="summary-card red">
+            <p class="label">Red</p>
+            <p class="value" id="redCount">0</p>
+          </article>
+          <article class="summary-card pending">
+            <p class="label">Not Visited</p>
+            <p class="value" id="pendingCount">0</p>
+          </article>
+        </section>
+
+        <section class="list-wrap">
+          <div class="list-head">
+            <h2 style="margin: 0; font-size: 1.1rem">Visit Records</h2>
+            <p id="lastRefresh" class="last-refresh">Updated now</p>
+          </div>
+          <ul id="placeList" class="places" aria-live="polite"></ul>
+          <p class="footer">Visited places move to the bottom automatically. Your data is saved in this browser.</p>
+        </section>
+      </section>
+
+      <section id="sheetPanel" class="tab-panel" role="tabpanel" aria-labelledby="tabSheetBtn">
+        <section class="sheet-wrap">
+          <h2 class="panel-title">Place Registry</h2>
+          <p class="panel-note">Add, edit, or remove locations. The tracker uses this registry as its data source.</p>
+          <form id="addPlaceForm" class="add-form">
+            <input
+              id="newPlaceInput"
+              class="text-input"
+              type="text"
+              maxlength="90"
+              placeholder="Add a new location in Israel"
+              required
+            />
+            <button class="primary-btn" type="submit">Add Location</button>
+          </form>
+          <ul id="placeSheetList" class="sheet-list" aria-live="polite"></ul>
+        </section>
+      </section>
+
+      <section id="reminderPanel" class="tab-panel" role="tabpanel" aria-labelledby="tabReminderBtn">
+        <section class="reminder-wrap">
+          <h2 class="panel-title">Notification Center</h2>
+          <p class="panel-note">Configure reminder checks, browser notifications, and optional message drafts.</p>
+
+          <div class="reminder-grid">
+            <article class="reminder-box">
+              <h3>Browser Notification Settings</h3>
+              <label class="switch-line">
+                <input id="browserReminderToggle" type="checkbox" />
+                Enable browser reminder notifications
+              </label>
+              <div class="action-row" style="margin-top: 10px">
+                <button id="grantPermissionBtn" class="ghost-btn" type="button">Grant Browser Permission</button>
+                <button id="checkNowBtn" class="primary-btn" type="button">Run Reminder Check</button>
+              </div>
+              <p id="reminderStatus" class="status-note">No reminder audit has been run yet.</p>
+            </article>
+
+            <article class="reminder-box">
+              <h3>Email and SMS Draft Builder</h3>
+              <label class="field">
+                <span>Email address</span>
+                <input id="emailInput" class="text-input" type="email" placeholder="name@example.com" />
+              </label>
+              <label class="field">
+                <span>Phone number</span>
+                <input id="phoneInput" class="text-input" type="tel" placeholder="+972501234567" />
+              </label>
+              <div class="action-row">
+                <button id="saveReminderContactsBtn" class="ghost-btn" type="button">Save Contact Details</button>
+                <button id="resetHistoryBtn" class="danger-btn" type="button">Reset Alert History</button>
+              </div>
+              <div class="action-row" style="margin-top: 10px">
+                <a id="emailDraftLink" class="link-btn disabled" href="#" aria-disabled="true">Open Email Draft</a>
+                <a id="smsDraftLink" class="link-btn disabled" href="#" aria-disabled="true">Open SMS Draft</a>
+              </div>
+            </article>
+          </div>
+
+          <h3 class="due-title">Locations currently due for revisit (orange or red)</h3>
+          <ul id="dueList" class="due-list" aria-live="polite"></ul>
+          <p class="footer">
+            Fully automated email/SMS delivery requires a backend provider such as Twilio or SendGrid. This portal
+            currently supports browser notifications and prepared message drafts.
+          </p>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const LEGACY_VISITS_KEY = "israel-visit-tracker-v1";
+      const PLACES_KEY = "israel-visit-tracker-places-v1";
+      const VISITS_KEY = "israel-visit-tracker-visits-v2";
+      const REMINDERS_KEY = "israel-visit-tracker-reminders-v1";
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      const DEFAULT_PLACES = [
+        { id: "jerusalem-old-city", name: "Jerusalem Old City" },
+        { id: "tel-aviv-beach", name: "Tel Aviv Beach" },
+        { id: "haifa-bahai-gardens", name: "Haifa Baha'i Gardens" },
+        { id: "dead-sea", name: "Dead Sea" },
+        { id: "masada", name: "Masada" },
+        { id: "sea-of-galilee", name: "Sea of Galilee (Kinneret)" },
+        { id: "eilat-coral-beach", name: "Eilat Coral Beach" },
+        { id: "nazareth", name: "Nazareth" },
+        { id: "acre-old-city", name: "Acre Old City" },
+        { id: "ramon-crater", name: "Ramon Crater (Mitzpe Ramon)" }
+      ];
+
+      const refs = {
+        placeList: document.getElementById("placeList"),
+        greenCount: document.getElementById("greenCount"),
+        orangeCount: document.getElementById("orangeCount"),
+        redCount: document.getElementById("redCount"),
+        pendingCount: document.getElementById("pendingCount"),
+        lastRefresh: document.getElementById("lastRefresh"),
+        addPlaceForm: document.getElementById("addPlaceForm"),
+        newPlaceInput: document.getElementById("newPlaceInput"),
+        placeSheetList: document.getElementById("placeSheetList"),
+        browserReminderToggle: document.getElementById("browserReminderToggle"),
+        grantPermissionBtn: document.getElementById("grantPermissionBtn"),
+        checkNowBtn: document.getElementById("checkNowBtn"),
+        reminderStatus: document.getElementById("reminderStatus"),
+        emailInput: document.getElementById("emailInput"),
+        phoneInput: document.getElementById("phoneInput"),
+        saveReminderContactsBtn: document.getElementById("saveReminderContactsBtn"),
+        resetHistoryBtn: document.getElementById("resetHistoryBtn"),
+        emailDraftLink: document.getElementById("emailDraftLink"),
+        smsDraftLink: document.getElementById("smsDraftLink"),
+        dueList: document.getElementById("dueList"),
+        installAppBtn: document.getElementById("installAppBtn"),
+        iosInstallHint: document.getElementById("iosInstallHint")
+      };
+
+      let deferredInstallPrompt = null;
+
+      let places = loadPlaces();
+      let visits = loadVisits();
+      let reminders = loadReminders();
+
+      syncStateShape();
+      bindEvents();
+      setupInstallExperience();
+      hydrateReminderForm();
+      renderAll();
+      checkAndDispatchReminders(false);
+      registerServiceWorker();
+
+      setInterval(() => {
+        renderTracker();
+        checkAndDispatchReminders(false);
+      }, 60 * 1000);
+
+      function bindEvents() {
+        document.querySelectorAll(".tab-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            openTab(button.dataset.tab, button.id);
+          });
+        });
+
+        refs.addPlaceForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = refs.newPlaceInput.value.trim();
+          addPlace(name);
+        });
+
+        refs.grantPermissionBtn.addEventListener("click", async () => {
+          await requestNotificationPermission();
+        });
+
+        refs.checkNowBtn.addEventListener("click", () => {
+          checkAndDispatchReminders(true);
+        });
+
+        refs.saveReminderContactsBtn.addEventListener("click", () => {
+          reminders.browserEnabled = refs.browserReminderToggle.checked;
+          reminders.email = refs.emailInput.value.trim();
+          reminders.phone = refs.phoneInput.value.trim();
+          saveReminders();
+          checkAndDispatchReminders(true);
+          setReminderStatus("Notification settings saved.", "ok");
+        });
+
+        refs.resetHistoryBtn.addEventListener("click", () => {
+          reminders.notified = {};
+          saveReminders();
+          setReminderStatus("Alert history reset. Notifications can trigger again.", "ok");
+          checkAndDispatchReminders(true);
+        });
+
+        refs.installAppBtn.addEventListener("click", async () => {
+          await handleInstallClick();
+        });
+      }
+
+      function isIOSDevice() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      }
+
+      function isAndroidDevice() {
+        return /android/i.test(window.navigator.userAgent);
+      }
+
+      function isStandaloneMode() {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      }
+
+      function setupInstallExperience() {
+        if (isIOSDevice() && !isStandaloneMode()) {
+          refs.installAppBtn.classList.remove("hidden");
+          refs.installAppBtn.textContent = "iPhone Install Help";
+        }
+
+        if (isAndroidDevice() && !isStandaloneMode()) {
+          refs.installAppBtn.classList.remove("hidden");
+          refs.installAppBtn.textContent = "Android Install Help";
+        }
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          refs.installAppBtn.classList.remove("hidden");
+          refs.installAppBtn.textContent = "Install Mobile App";
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          refs.installAppBtn.classList.add("hidden");
+          refs.iosInstallHint.classList.add("hidden");
+          setReminderStatus("Application installed successfully.", "ok");
+        });
+      }
+
+      async function handleInstallClick() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          refs.installAppBtn.classList.add("hidden");
+          return;
+        }
+
+        if (isIOSDevice() && !isStandaloneMode()) {
+          refs.iosInstallHint.classList.remove("hidden");
+          setReminderStatus("iPhone install: Safari Share > Add to Home Screen.", "ok");
+          return;
+        }
+
+        if (isAndroidDevice() && !isStandaloneMode()) {
+          setReminderStatus("Android install: open an HTTPS link in Chrome, then tap Install app from the menu.", "warn");
+          return;
+        }
+
+        setReminderStatus("Install prompt unavailable. Open from HTTPS or localhost and try again.", "warn");
+      }
+
+      function registerServiceWorker() {
+        if (!("serviceWorker" in navigator)) {
+          return;
+        }
+
+        if (!window.isSecureContext) {
+          return;
+        }
+
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+            console.error("Service worker registration failed", error);
+          });
+        });
+      }
+
+      function openTab(panelId, buttonId) {
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === panelId);
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((button) => {
+          const isActive = button.id === buttonId;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-selected", String(isActive));
+        });
+      }
+
+      function makeDefaultEntry() {
+        return {
+          visited: false,
+          visitedAt: null
+        };
+      }
+
+      function makeDefaultReminders() {
+        return {
+          browserEnabled: false,
+          email: "",
+          phone: "",
+          notified: {}
+        };
+      }
+
+      function loadPlaces() {
+        try {
+          const raw = localStorage.getItem(PLACES_KEY);
+          if (!raw) {
+            return DEFAULT_PLACES.map((place) => ({ ...place }));
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch (error) {
+          console.error("Could not load places", error);
+        }
+        return DEFAULT_PLACES.map((place) => ({ ...place }));
+      }
+
+      function savePlaces() {
+        try {
+          localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+        } catch (error) {
+          console.error("Could not save places", error);
+        }
+      }
+
+      function loadVisits() {
+        try {
+          const raw = localStorage.getItem(VISITS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              return parsed;
+            }
+          }
+
+          const legacyRaw = localStorage.getItem(LEGACY_VISITS_KEY);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            if (legacyParsed && typeof legacyParsed === "object") {
+              return legacyParsed;
+            }
+          }
+        } catch (error) {
+          console.error("Could not load visits", error);
+        }
+        return {};
+      }
+
+      function saveVisits() {
+        try {
+          localStorage.setItem(VISITS_KEY, JSON.stringify(visits));
+        } catch (error) {
+          console.error("Could not save visits", error);
+        }
+      }
+
+      function loadReminders() {
+        try {
+          const raw = localStorage.getItem(REMINDERS_KEY);
+          if (!raw) {
+            return makeDefaultReminders();
+          }
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return parsed;
+          }
+        } catch (error) {
+          console.error("Could not load reminders", error);
+        }
+        return makeDefaultReminders();
+      }
+
+      function saveReminders() {
+        try {
+          localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
+        } catch (error) {
+          console.error("Could not save reminders", error);
+        }
+      }
+
+      function syncStateShape() {
+        let placesChanged = false;
+        let visitsChanged = false;
+        let remindersChanged = false;
+
+        if (!Array.isArray(places)) {
+          places = DEFAULT_PLACES.map((place) => ({ ...place }));
+          placesChanged = true;
+        }
+
+        const seenIds = new Set();
+        const normalizedPlaces = [];
+
+        places.forEach((place) => {
+          if (!place || typeof place !== "object") {
+            placesChanged = true;
+            return;
+          }
+          const id = typeof place.id === "string" ? place.id.trim() : "";
+          const name = typeof place.name === "string" ? place.name.trim() : "";
+          if (!id || !name || seenIds.has(id)) {
+            placesChanged = true;
+            return;
+          }
+          seenIds.add(id);
+          normalizedPlaces.push({ id, name });
+        });
+
+        if (normalizedPlaces.length !== places.length) {
+          placesChanged = true;
+        }
+
+        if (normalizedPlaces.length === 0) {
+          places = DEFAULT_PLACES.map((place) => ({ ...place }));
+          placesChanged = true;
+        } else {
+          places = normalizedPlaces;
+        }
+
+        const activeIds = new Set(places.map((place) => place.id));
+
+        places.forEach((place) => {
+          const current = visits[place.id];
+          if (!current || typeof current !== "object") {
+            visits[place.id] = makeDefaultEntry();
+            visitsChanged = true;
+            return;
+          }
+
+          if (typeof current.visited !== "boolean") {
+            current.visited = false;
+            visitsChanged = true;
+          }
+
+          if (current.visitedAt !== null && typeof current.visitedAt !== "string") {
+            current.visitedAt = null;
+            visitsChanged = true;
+          }
+        });
+
+        Object.keys(visits).forEach((placeId) => {
+          if (!activeIds.has(placeId)) {
+            delete visits[placeId];
+            visitsChanged = true;
+          }
+        });
+
+        if (!reminders || typeof reminders !== "object") {
+          reminders = makeDefaultReminders();
+          remindersChanged = true;
+        }
+
+        if (typeof reminders.browserEnabled !== "boolean") {
+          reminders.browserEnabled = false;
+          remindersChanged = true;
+        }
+
+        if (typeof reminders.email !== "string") {
+          reminders.email = "";
+          remindersChanged = true;
+        }
+
+        if (typeof reminders.phone !== "string") {
+          reminders.phone = "";
+          remindersChanged = true;
+        }
+
+        if (!reminders.notified || typeof reminders.notified !== "object") {
+          reminders.notified = {};
+          remindersChanged = true;
+        }
+
+        Object.keys(reminders.notified).forEach((placeId) => {
+          if (!activeIds.has(placeId)) {
+            delete reminders.notified[placeId];
+            remindersChanged = true;
+          }
+        });
+
+        if (placesChanged) {
+          savePlaces();
+        }
+        if (visitsChanged) {
+          saveVisits();
+        }
+        if (remindersChanged) {
+          saveReminders();
+        }
+      }
+
+      function hydrateReminderForm() {
+        refs.browserReminderToggle.checked = reminders.browserEnabled;
+        refs.emailInput.value = reminders.email;
+        refs.phoneInput.value = reminders.phone;
+      }
+
+      function makePlaceId(name) {
+        const base = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 24);
+
+        const stem = base || "place";
+        let candidate = stem;
+        let index = 1;
+
+        while (places.some((place) => place.id === candidate)) {
+          candidate = stem + "-" + index;
+          index += 1;
+        }
+
+        return candidate;
+      }
+
+      function addPlace(name) {
+        if (!name) {
+          return;
+        }
+
+        const duplicate = places.some((place) => place.name.toLowerCase() === name.toLowerCase());
+        if (duplicate) {
+          window.alert("This location already exists in the registry.");
+          return;
+        }
+
+        const id = makePlaceId(name);
+        places.push({ id, name });
+        visits[id] = makeDefaultEntry();
+        savePlaces();
+        saveVisits();
+        refs.newPlaceInput.value = "";
+        renderAll();
+      }
+
+      function renamePlace(placeId, newName) {
+        const cleanName = newName.trim();
+        if (!cleanName) {
+          window.alert("Location name cannot be empty.");
+          return;
+        }
+
+        const duplicate = places.some(
+          (place) => place.id !== placeId && place.name.toLowerCase() === cleanName.toLowerCase()
+        );
+
+        if (duplicate) {
+          window.alert("A location with this name already exists.");
+          return;
+        }
+
+        const place = places.find((item) => item.id === placeId);
+        if (!place) {
+          return;
+        }
+
+        place.name = cleanName;
+        savePlaces();
+        renderAll();
+      }
+
+      function deletePlace(placeId) {
+        const place = places.find((item) => item.id === placeId);
+        if (!place) {
+          return;
+        }
+
+        const confirmText = "Delete location: " + place.name + "?";
+        if (!window.confirm(confirmText)) {
+          return;
+        }
+
+        places = places.filter((item) => item.id !== placeId);
+        delete visits[placeId];
+        delete reminders.notified[placeId];
+        savePlaces();
+        saveVisits();
+        saveReminders();
+        renderAll();
+      }
+
+      function daysSince(iso) {
+        if (!iso) {
+          return null;
+        }
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) {
+          return null;
+        }
+
+        const visitDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const today = new Date();
+        const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const diff = Math.floor((todayDay - visitDay) / DAY_MS);
+        return Math.max(0, diff);
+      }
+
+      function statusForEntry(entry) {
+        if (!entry.visited || !entry.visitedAt) {
+          return {
+            tone: "pending",
+            message: "Not visited yet",
+            days: null
+          };
+        }
+
+        const days = daysSince(entry.visitedAt);
+        if (days === null) {
+          return {
+            tone: "pending",
+            message: "Saved visit date is invalid. Pick a date again.",
+            days: null
+          };
+        }
+
+        const label = "Visited on " + formatDate(entry.visitedAt) + " (" + days + " day" + (days === 1 ? "" : "s") + " ago)";
+
+        if (days >= 30) {
+          return {
+            tone: "red",
+            message: label,
+            days
+          };
+        }
+
+        if (days >= 14) {
+          return {
+            tone: "orange",
+            message: label,
+            days
+          };
+        }
+
+        return {
+          tone: "green",
+          message: label,
+          days
+        };
+      }
+
+      function formatDate(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) {
+          return "Unknown date";
+        }
+        return new Intl.DateTimeFormat("en-IL", {
+          dateStyle: "medium"
+        }).format(date);
+      }
+
+      function toInputDate(iso) {
+        if (!iso) {
+          return "";
+        }
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) {
+          return "";
+        }
+
+        const year = String(date.getFullYear());
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+      }
+
+      function trackerOrder() {
+        const notVisited = [];
+        const visited = [];
+
+        places.forEach((place) => {
+          const entry = visits[place.id] || makeDefaultEntry();
+          if (entry.visited) {
+            visited.push(place);
+          } else {
+            notVisited.push(place);
+          }
+        });
+
+        return notVisited.concat(visited);
+      }
+
+      function buildSummary() {
+        const counts = {
+          green: 0,
+          orange: 0,
+          red: 0,
+          pending: 0
+        };
+
+        places.forEach((place) => {
+          const status = statusForEntry(visits[place.id] || makeDefaultEntry());
+          counts[status.tone] += 1;
+        });
+
+        refs.greenCount.textContent = String(counts.green);
+        refs.orangeCount.textContent = String(counts.orange);
+        refs.redCount.textContent = String(counts.red);
+        refs.pendingCount.textContent = String(counts.pending);
+      }
+
+      function handleVisitToggle(placeId, checked) {
+        const entry = visits[placeId] || makeDefaultEntry();
+
+        if (checked) {
+          entry.visited = true;
+          if (!entry.visitedAt) {
+            entry.visitedAt = new Date().toISOString();
+          }
+        } else {
+          entry.visited = false;
+          entry.visitedAt = null;
+        }
+
+        visits[placeId] = entry;
+        saveVisits();
+        renderTracker();
+        checkAndDispatchReminders(false);
+      }
+
+      function handleSetToday(placeId) {
+        visits[placeId] = {
+          visited: true,
+          visitedAt: new Date().toISOString()
+        };
+        saveVisits();
+        renderTracker();
+        checkAndDispatchReminders(false);
+      }
+
+      function handleDateChange(placeId, dateValue) {
+        if (!dateValue) {
+          return;
+        }
+
+        const iso = new Date(dateValue + "T12:00:00").toISOString();
+        visits[placeId] = {
+          visited: true,
+          visitedAt: iso
+        };
+        saveVisits();
+        renderTracker();
+        checkAndDispatchReminders(false);
+      }
+
+      function renderTracker() {
+        refs.placeList.innerHTML = "";
+
+        const orderedPlaces = trackerOrder();
+
+        if (orderedPlaces.length === 0) {
+          const emptyLine = document.createElement("li");
+          emptyLine.className = "empty-line";
+          emptyLine.textContent = "No locations available. Add entries from the Place Registry tab.";
+          refs.placeList.appendChild(emptyLine);
+        }
+
+        orderedPlaces.forEach((place, index) => {
+          const entry = visits[place.id] || makeDefaultEntry();
+          const status = statusForEntry(entry);
+
+          const card = document.createElement("li");
+          card.className = "place-card tone-" + status.tone;
+          card.style.setProperty("--delay", String(index * 45) + "ms");
+
+          const placeMain = document.createElement("div");
+          placeMain.className = "place-main";
+
+          const label = document.createElement("label");
+          label.className = "visit-toggle";
+
+          const checkbox = document.createElement("input");
+          checkbox.className = "visit-checkbox";
+          checkbox.type = "checkbox";
+          checkbox.checked = entry.visited;
+
+          const checkPill = document.createElement("span");
+          checkPill.className = "check-pill" + (entry.visited ? " done" : "");
+          checkPill.innerHTML = entry.visited ? "&#10003;" : "-";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = place.name;
+
+          label.appendChild(checkbox);
+          label.appendChild(checkPill);
+          label.appendChild(nameSpan);
+
+          const statusLine = document.createElement("p");
+          statusLine.className = "status-line";
+
+          const statusDot = document.createElement("span");
+          statusDot.className = "status-dot " + status.tone;
+
+          const statusText = document.createElement("span");
+          statusText.textContent = status.message;
+
+          statusLine.appendChild(statusDot);
+          statusLine.appendChild(statusText);
+
+          placeMain.appendChild(label);
+          placeMain.appendChild(statusLine);
+
+          const controls = document.createElement("div");
+          controls.className = "controls";
+
+          const dateInput = document.createElement("input");
+          dateInput.className = "date-input";
+          dateInput.type = "date";
+          dateInput.value = toInputDate(entry.visitedAt);
+          dateInput.disabled = !entry.visited;
+
+          const todayBtn = document.createElement("button");
+          todayBtn.className = "today-btn";
+          todayBtn.type = "button";
+          todayBtn.textContent = "Visited Today";
+
+          controls.appendChild(dateInput);
+          controls.appendChild(todayBtn);
+
+          card.appendChild(placeMain);
+          card.appendChild(controls);
+
+          checkbox.addEventListener("change", () => {
+            handleVisitToggle(place.id, checkbox.checked);
+          });
+
+          todayBtn.addEventListener("click", () => {
+            handleSetToday(place.id);
+          });
+
+          dateInput.addEventListener("change", () => {
+            handleDateChange(place.id, dateInput.value);
+          });
+
+          refs.placeList.appendChild(card);
+        });
+
+        buildSummary();
+        refs.lastRefresh.textContent =
+          "Updated " +
+          new Intl.DateTimeFormat("en-IL", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          }).format(new Date());
+      }
+
+      function renderSheet() {
+        refs.placeSheetList.innerHTML = "";
+
+        if (places.length === 0) {
+          const line = document.createElement("li");
+          line.className = "empty-line";
+          line.textContent = "No locations in the registry yet.";
+          refs.placeSheetList.appendChild(line);
+          return;
+        }
+
+        places.forEach((place, index) => {
+          const row = document.createElement("li");
+          row.className = "sheet-row";
+
+          const orderPill = document.createElement("span");
+          orderPill.className = "order-pill";
+          orderPill.textContent = String(index + 1);
+
+          const nameInput = document.createElement("input");
+          nameInput.className = "text-input sheet-name";
+          nameInput.type = "text";
+          nameInput.maxLength = 90;
+          nameInput.value = place.name;
+
+          const saveBtn = document.createElement("button");
+          saveBtn.className = "ghost-btn";
+          saveBtn.type = "button";
+          saveBtn.textContent = "Save";
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "danger-btn";
+          deleteBtn.type = "button";
+          deleteBtn.textContent = "Delete";
+
+          saveBtn.addEventListener("click", () => {
+            renamePlace(place.id, nameInput.value);
+          });
+
+          nameInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              renamePlace(place.id, nameInput.value);
+            }
+          });
+
+          deleteBtn.addEventListener("click", () => {
+            deletePlace(place.id);
+          });
+
+          row.appendChild(orderPill);
+          row.appendChild(nameInput);
+          row.appendChild(saveBtn);
+          row.appendChild(deleteBtn);
+          refs.placeSheetList.appendChild(row);
+        });
+      }
+
+      function notificationSupportState() {
+        if (!("Notification" in window)) {
+          return "not-supported";
+        }
+        if (!window.isSecureContext) {
+          return "secure-required";
+        }
+        return "supported";
+      }
+
+      async function requestNotificationPermission() {
+        const support = notificationSupportState();
+        if (support === "not-supported") {
+          setReminderStatus("Browser notifications are not supported on this browser.", "warn");
+          return;
+        }
+
+        if (support === "secure-required") {
+          setReminderStatus("Browser notifications require HTTPS or localhost.", "warn");
+          return;
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") {
+          setReminderStatus("Browser notifications are enabled.", "ok");
+          checkAndDispatchReminders(true);
+        } else {
+          setReminderStatus("Notification permission is not granted.", "warn");
+        }
+      }
+
+      function collectDuePlaces() {
+        const due = [];
+
+        places.forEach((place) => {
+          const entry = visits[place.id] || makeDefaultEntry();
+          const status = statusForEntry(entry);
+          if (status.tone === "orange" || status.tone === "red") {
+            due.push({ place, status });
+          }
+        });
+
+        const rank = {
+          red: 2,
+          orange: 1
+        };
+
+        due.sort((a, b) => {
+          const byTone = rank[b.status.tone] - rank[a.status.tone];
+          if (byTone !== 0) {
+            return byTone;
+          }
+          return a.place.name.localeCompare(b.place.name);
+        });
+
+        return due;
+      }
+
+      function composeReminderMessage(duePlaces) {
+        if (duePlaces.length === 0) {
+          return "No places are currently due for revisit.";
+        }
+
+        const lines = ["Places due for revisit:"];
+        duePlaces.forEach((item) => {
+          const toneText = item.status.tone === "red" ? "RED" : "ORANGE";
+          lines.push("- " + item.place.name + " | " + toneText + " | " + item.status.message);
+        });
+
+        return lines.join("\n");
+      }
+
+      function setDraftLink(linkElement, href, enabled) {
+        if (enabled) {
+          linkElement.href = href;
+          linkElement.classList.remove("disabled");
+          linkElement.setAttribute("aria-disabled", "false");
+        } else {
+          linkElement.href = "#";
+          linkElement.classList.add("disabled");
+          linkElement.setAttribute("aria-disabled", "true");
+        }
+      }
+
+      function renderReminderPanel(duePlaces) {
+        refs.dueList.innerHTML = "";
+
+        if (duePlaces.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-line";
+          empty.textContent = "No locations are currently due for revisit.";
+          refs.dueList.appendChild(empty);
+        }
+
+        duePlaces.forEach((item) => {
+          const dueItem = document.createElement("li");
+          dueItem.className = "due-item";
+
+          const name = document.createElement("span");
+          name.textContent = item.place.name;
+
+          const badge = document.createElement("span");
+          badge.className = "tone-badge " + item.status.tone;
+          badge.textContent = item.status.tone === "red" ? "Red" : "Orange";
+
+          dueItem.appendChild(name);
+          dueItem.appendChild(badge);
+          refs.dueList.appendChild(dueItem);
+        });
+
+        const body = composeReminderMessage(duePlaces);
+        const email = reminders.email.trim();
+        const phone = reminders.phone.trim();
+
+        const emailHref =
+          "mailto:" +
+          encodeURIComponent(email) +
+          "?subject=" +
+          encodeURIComponent("Israel places reminder") +
+          "&body=" +
+          encodeURIComponent(body);
+
+        const phoneTarget = phone.replace(/\s+/g, "");
+        const smsHref = "sms:" + phoneTarget + "?body=" + encodeURIComponent(body);
+
+        setDraftLink(refs.emailDraftLink, emailHref, Boolean(email && duePlaces.length));
+        setDraftLink(refs.smsDraftLink, smsHref, Boolean(phoneTarget && duePlaces.length));
+      }
+
+      function setReminderStatus(message, tone) {
+        refs.reminderStatus.textContent = message;
+        refs.reminderStatus.className = "status-note";
+
+        if (tone === "ok") {
+          refs.reminderStatus.classList.add("ok");
+        } else if (tone === "warn") {
+          refs.reminderStatus.classList.add("warn");
+        }
+      }
+
+      function checkAndDispatchReminders(manualTrigger) {
+        const duePlaces = collectDuePlaces();
+        let stateChanged = false;
+        const newAlerts = [];
+
+        duePlaces.forEach((item) => {
+          const currentTone = item.status.tone;
+          const previousTone = reminders.notified[item.place.id] || "";
+
+          if (currentTone === "orange" && !previousTone) {
+            reminders.notified[item.place.id] = "orange";
+            newAlerts.push(item);
+            stateChanged = true;
+          }
+
+          if (currentTone === "red" && previousTone !== "red") {
+            reminders.notified[item.place.id] = "red";
+            newAlerts.push(item);
+            stateChanged = true;
+          }
+        });
+
+        places.forEach((place) => {
+          const tone = statusForEntry(visits[place.id] || makeDefaultEntry()).tone;
+          if (tone === "pending" || tone === "green") {
+            if (reminders.notified[place.id]) {
+              delete reminders.notified[place.id];
+              stateChanged = true;
+            }
+          }
+        });
+
+        if (stateChanged) {
+          saveReminders();
+        }
+
+        renderReminderPanel(duePlaces);
+
+        if (newAlerts.length > 0 && reminders.browserEnabled) {
+          const support = notificationSupportState();
+          if (support === "supported" && Notification.permission === "granted") {
+            const title =
+              newAlerts.length === 1
+                ? "Visit reminder: " + newAlerts[0].place.name
+                : String(newAlerts.length) + " places need revisit";
+
+            const body = composeReminderMessage(newAlerts);
+            new Notification(title, { body });
+
+            setReminderStatus("Notification dispatched successfully.", "ok");
+          }
+        }
+
+        if (manualTrigger && newAlerts.length === 0) {
+          if (duePlaces.length === 0) {
+            setReminderStatus("No places are due right now.", "ok");
+          } else {
+            setReminderStatus("Due locations reviewed. No new threshold crossings.", "ok");
+          }
+        }
+      }
+
+      function renderAll() {
+        renderTracker();
+        renderSheet();
+        renderReminderPanel(collectDuePlaces());
+      }
+    </script>
+  </body>
+</html>

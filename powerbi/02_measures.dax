@@ -1,0 +1,68 @@
+-- Assumes your model table is named: Milestones
+-- If your table name differs, replace Milestones[...] accordingly.
+
+Last Data Update = MAX(Milestones[LastUpdateDtm])
+
+Last Data Update Label = FORMAT([Last Data Update], "yyyy-mm-dd hh:mm")
+
+Total Products = DISTINCTCOUNT(Milestones[ProductId])
+
+Total Projects = DISTINCTCOUNT(Milestones[ProjectName])
+
+Total Steps = DISTINCTCOUNT(Milestones[ProjectSteppingName])
+
+Total Milestone Rows = COUNTROWS(Milestones)
+
+Earliest WW Key = MIN(Milestones[WWKey])
+
+Latest WW Key = MAX(Milestones[WWKey])
+
+Earliest WW Label =
+VAR ww = [Earliest WW Key]
+VAR yr = INT(DIVIDE(ww, 100, 0))
+VAR wk = ww - (yr * 100)
+RETURN FORMAT(yr, "0000") & "-W" & FORMAT(wk, "00")
+
+Latest WW Label =
+VAR ww = [Latest WW Key]
+VAR yr = INT(DIVIDE(ww, 100, 0))
+VAR wk = ww - (yr * 100)
+RETURN FORMAT(yr, "0000") & "-W" & FORMAT(wk, "00")
+
+Earliest WW In Context = MIN(Milestones[WWKey])
+
+Earliest WW Label In Context =
+VAR ww = [Earliest WW In Context]
+VAR yr = INT(DIVIDE(ww, 100, 0))
+VAR wk = ww - (yr * 100)
+RETURN FORMAT(yr, "0000") & "-W" & FORMAT(wk, "00")
+
+Products by Milestone = DISTINCTCOUNT(Milestones[ProductId])
+
+Products by Week = DISTINCTCOUNT(Milestones[ProductId])
+
+Products with Planning State =
+CALCULATE(
+    [Total Products],
+    Milestones[PlanningState] <> BLANK()
+)
+
+Products without Planning State =
+CALCULATE(
+    [Total Products],
+    Milestones[PlanningState] = BLANK()
+)
+
+Products % of Visible Milestone Total =
+DIVIDE(
+    [Total Products],
+    CALCULATE(
+        [Total Products],
+        ALLSELECTED(Milestones[MilestoneShortName])
+    )
+)
+
+Selected Scope Title =
+VAR orgName = COALESCE(SELECTEDVALUE(Milestones[PLOrg]), "All P&L Orgs")
+VAR projectType = COALESCE(SELECTEDVALUE(Milestones[ProjectType]), "All Project Types")
+RETURN orgName & " | " & projectType

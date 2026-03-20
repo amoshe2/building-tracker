@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: english-words-game
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+
+  - type: web
+    name: be-building-tracker
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: false
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /
+        destination: /israel-visit-tracker.html

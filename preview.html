@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English → Hebrew Trainer Preview</title>
+  <style>
+    :root { font-family: Arial, sans-serif; }
+    body { margin: 0; background: linear-gradient(160deg, #eef6ff 0%, #fff4e6 50%, #f3ffef 100%); color: #222; }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+    .hero { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .notice { margin: 0 0 12px; padding:10px 12px; border-radius:10px; background:#fff9de; color:#805500; font-weight:700; border:2px solid #ffe59a; }
+    .hero h1 { margin:0 0 8px; color:#3445b4; }
+    .hero p { margin:0; color:#445; }
+    .mascot { font-size:32px; }
+    .card { background:#fff; border-radius:14px; border:2px solid #dce4ff; padding:16px; margin-bottom:16px; box-shadow:0 8px 20px rgba(74,106,255,.1); }
+    .card h2 { margin-top:0; color:#2f3f98; }
+    .stack { display: grid; gap: 10px; }
+    input, button { font: inherit; padding: 10px; border-radius:10px; border:2px solid #d2dbff; }
+    button { background:linear-gradient(90deg,#6f8bff,#8c6bff); color:#fff; font-weight:700; border:none; cursor:pointer; }
+    .stats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .mode { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .mode button { background:#eef2ff; color:#2d3a83; border:2px solid #ccd8ff; }
+    .mode button.active { background:linear-gradient(90deg,#ffb84d,#ff8f70); color:#fff; border:none; }
+    .pill { margin:0; padding:6px 10px; border-radius:999px; background:#f0f3ff; color:#293576; font-weight:700; }
+    .progress { width:100%; height:14px; border-radius:999px; background:#e6ecff; overflow:hidden; }
+    .progress > div { width:40%; height:100%; background:linear-gradient(90deg,#3ecf8e,#4f84ff); }
+    .picture { font-size:44px; }
+    .question { margin:10px 0 8px; color:#273477; font-weight:700; }
+    .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .choice { background:linear-gradient(90deg,#4db6ff,#4f84ff); }
+    .feedback { margin:0; font-weight:700; padding:8px 10px; border-radius:10px; }
+    .ok { color:#0c7b47; background:#e9fff3; }
+    .warn { color:#ab2438; background:#ffeef1; }
+    .words { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+    .word { border-radius:10px; padding:10px; display:flex; justify-content:space-between; }
+    .mastered { background:#e9fff2; }
+    .learning { background:#eef4ff; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p class="notice">Preview only: this URL shows UI design and does not run real OCR/translation/game scoring.</p>
+    <section class="hero">
+      <div>
+        <h1>English → Hebrew Kids Trainer</h1>
+        <p>Upload text or picture, translate words, then play until all words are mastered.</p>
+      </div>
+      <div class="mascot" aria-hidden="true">🦊 🌈 🧠</div>
+    </section>
+
+    <section class="card">
+      <h2>1) Import words 📷</h2>
+      <form class="stack" onsubmit="event.preventDefault();document.getElementById('step2').style.display='block';">
+        <label>
+          Attach file or take picture
+          <input type="file" accept=".txt,.csv,image/*" capture="environment" required />
+        </label>
+        <button type="submit">Upload and Translate</button>
+      </form>
+    </section>
+
+    <section id="step2" class="card" style="display:none;">
+      <h2>2) Practice game 🎮</h2>
+      <div class="mode">
+        <button class="active" type="button">Both directions 🔁</button>
+        <button type="button">English → Hebrew</button>
+        <button type="button">Hebrew → English</button>
+      </div>
+      <div class="mode">
+        <button class="active" type="button">Writing game ✍️</button>
+        <button type="button">Multiple-choice game 🎯</button>
+      </div>
+      <div class="stats">
+        <p class="pill">Total: 20</p>
+        <p class="pill">Mastered: 8</p>
+        <p class="pill">Remaining: 12</p>
+      </div>
+      <div class="progress"><div></div></div>
+      <p><strong>Progress: 40%</strong></p>
+      <p class="question">Translate to Hebrew: <strong>apple</strong></p>
+      <form class="stack" onsubmit="event.preventDefault();alert('Demo only: backend translation and scoring run in the Node app.');">
+        <div class="picture" aria-hidden="true">🍎 ⭐</div>
+        <input placeholder="Type Hebrew translation" />
+        <button type="submit">Check</button>
+        <p class="feedback ok">Great job! Correct answer 🎉</p>
+        <p class="feedback warn">Not correct yet. Expected: תפוח</p>
+      </form>
+
+      <hr style="margin:14px 0;border:none;border-top:2px dashed #d4ddff;" />
+      <p class="question">Same word in multiple-choice mode:</p>
+      <div class="choices">
+        <button class="choice" type="button">תפוח</button>
+        <button class="choice" type="button">בית</button>
+        <button class="choice" type="button">מים</button>
+        <button class="choice" type="button">כלב</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Session words 🧩</h2>
+      <ul class="words">
+        <li class="word mastered"><span>🍎 apple → תפוח</span><strong>Mastered ✅</strong></li>
+        <li class="word learning"><span>🏠 house → בית</span><strong>Streak: 1</strong></li>
+        <li class="word learning"><span>💧 water → מים</span><strong>Streak: 0</strong></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

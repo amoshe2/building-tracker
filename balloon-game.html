@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Balloon Pop Game</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(180deg, #8ed3ff 0%, #d9f4ff 75%);
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .topbar {
+        position: fixed;
+        inset: 0 0 auto 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.85);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        backdrop-filter: blur(4px);
+        z-index: 20;
+      }
+
+      .stats {
+        display: flex;
+        gap: 14px;
+        font-weight: 700;
+        color: #0f2a3d;
+      }
+
+      #target {
+        font-size: 18px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        background: #2563eb;
+        color: #fff;
+      }
+
+      button:hover {
+        filter: brightness(1.05);
+      }
+
+      #game {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .balloon {
+        position: absolute;
+        width: 66px;
+        height: 80px;
+        border-radius: 50% 50% 47% 47%;
+        cursor: pointer;
+        box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        user-select: none;
+      }
+
+      .balloon::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 78px;
+        width: 2px;
+        height: 30px;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .pop {
+        animation: pop 150ms ease-out forwards;
+      }
+
+      .message {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        padding: 18px 22px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+        z-index: 30;
+        min-width: 220px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @keyframes pop {
+        from {
+          transform: scale(1);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1.35);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="stats">
+        <span id="score">Score: 0</span>
+        <span id="time">Time: 30</span>
+        <span id="best">Best: 0</span>
+        <span id="target">Target: -</span>
+      </div>
+      <div class="actions">
+        <button id="startBtn" type="button">Start</button>
+        <button id="restartBtn" type="button">Restart</button>
+      </div>
+    </div>
+
+    <div id="game" aria-label="Balloon game area"></div>
+
+    <div id="message" class="message">
+      <h2 style="margin: 0 0 8px">Balloon Pop</h2>
+      <p id="messageText" style="margin: 0">Press Start to play.</p>
+    </div>
+
+    <script>
+      const game = document.getElementById("game");
+      const scoreEl = document.getElementById("score");
+      const timeEl = document.getElementById("time");
+      const bestEl = document.getElementById("best");
+      const targetEl = document.getElementById("target");
+      const message = document.getElementById("message");
+      const messageText = document.getElementById("messageText");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      const colors = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      const gameWords = ["File", "English", "game", "Sucess", "Good", "Bad", "dog", "Cat", "bag", "bad"];
+
+      let score = 0;
+      let best = Number(localStorage.getItem("balloon-best") || "0");
+      let timeLeft = 45;
+      let running = false;
+      let targetWord = "";
+      let tickInterval;
+      let spawnInterval;
+
+      bestEl.textContent = `Best: ${best}`;
+
+      function updateHud() {
+        scoreEl.textContent = `Score: ${score}`;
+        timeEl.textContent = `Time: ${timeLeft}`;
+        targetEl.textContent = `Target: ${targetWord || "-"}`;
+      }
+
+      function pickTargetWord() {
+        targetWord = gameWords[Math.floor(Math.random() * gameWords.length)];
+      }
+
+      function clearBalloons() {
+        game.querySelectorAll(".balloon").forEach((node) => node.remove());
+      }
+
+      function endGame() {
+        running = false;
+        clearInterval(tickInterval);
+        clearInterval(spawnInterval);
+
+        if (score > best) {
+          best = score;
+          localStorage.setItem("balloon-best", String(best));
+          bestEl.textContent = `Best: ${best}`;
+        }
+
+        message.classList.remove("hidden");
+        messageText.textContent = `Time's up! Final score: ${score}`;
+      }
+
+      function popBalloon(balloon) {
+        if (!running || balloon.classList.contains("pop")) {
+          return;
+        }
+        const poppedWord = balloon.dataset.word || "";
+        if (poppedWord.toLowerCase() === targetWord.toLowerCase()) {
+          score += 2;
+          pickTargetWord();
+        } else {
+          score = Math.max(0, score - 1);
+        }
+        updateHud();
+        balloon.classList.add("pop");
+        setTimeout(() => balloon.remove(), 130);
+      }
+
+      function spawnBalloon() {
+        if (!running) {
+          return;
+        }
+
+        const balloon = document.createElement("div");
+        balloon.className = "balloon";
+
+        const size = 46 + Math.floor(Math.random() * 42);
+        const left = Math.random() * (window.innerWidth - size - 8) + 4;
+        const duration = 4400 + Math.random() * 2500;
+        const word = gameWords[Math.floor(Math.random() * gameWords.length)];
+
+        balloon.style.width = `${size}px`;
+        balloon.style.height = `${Math.round(size * 1.2)}px`;
+        balloon.style.left = `${left}px`;
+        balloon.style.bottom = `-120px`;
+        balloon.style.background = colors[Math.floor(Math.random() * colors.length)];
+        balloon.textContent = word;
+        balloon.dataset.word = word;
+
+        balloon.addEventListener("click", () => popBalloon(balloon));
+
+        game.appendChild(balloon);
+
+        const start = performance.now();
+        function animate(now) {
+          if (!running || !balloon.isConnected) {
+            return;
+          }
+          const progress = (now - start) / duration;
+          if (progress >= 1) {
+            balloon.remove();
+            return;
+          }
+          const y = progress * (window.innerHeight + 220);
+          balloon.style.transform = `translateY(${-y}px)`;
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function startGame() {
+        score = 0;
+        timeLeft = 45;
+        running = true;
+        pickTargetWord();
+        clearBalloons();
+        updateHud();
+        message.classList.add("hidden");
+
+        clearInterval(tickInterval);
+        clearInterval(spawnInterval);
+
+        spawnBalloon();
+        spawnInterval = setInterval(spawnBalloon, 520);
+        tickInterval = setInterval(() => {
+          if (!running) {
+            return;
+          }
+          timeLeft -= 1;
+          updateHud();
+          if (timeLeft <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      startBtn.addEventListener("click", startGame);
+      restartBtn.addEventListener("click", startGame);
+
+      updateHud();
+    </script>
+  </body>
+</html>
